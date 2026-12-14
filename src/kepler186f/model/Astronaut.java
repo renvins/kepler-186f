@@ -3,7 +3,7 @@ package kepler186f.model;
 public class Astronaut {
 
     public static final int SIZE = 32;
-    public static final int STEP = 32;
+    public static final int STEP = 4;
 
     private final String name;
     private int x;
@@ -15,16 +15,23 @@ public class Astronaut {
         this.y = y;
     }
 
-    public void move(Direction direction) {
+    public void move(Direction direction, Location location) {
+        int newX = x;
+        int newY = y;
         switch (direction) {
-            case UP -> y -= STEP;
-            case DOWN -> y += STEP;
-            case LEFT -> x -= STEP;
-            case RIGHT -> x += STEP;
+            case UP -> newY -= STEP;
+            case DOWN -> newY += STEP;
+            case LEFT -> newX -= STEP;
+            case RIGHT -> newX += STEP;
         }
         // L'astronauta non deve uscire dal mondo
-        x = Math.max(0, Math.min(x, Game.WIDTH - SIZE));
-        y = Math.max(0, Math.min(y, Game.HEIGHT - SIZE));
+        newX = Math.max(0, Math.min(newX, Game.WIDTH - SIZE));
+        newY = Math.max(0, Math.min(newY, Game.HEIGHT - SIZE));
+        // Se davanti c'è una roccia resta fermo
+        if (location.isFree(newX, newY, SIZE)) {
+            x = newX;
+            y = newY;
+        }
     }
 
     public String getName() {

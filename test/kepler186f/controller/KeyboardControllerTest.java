@@ -11,39 +11,94 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class KeyboardControllerTest {
 
+    private final Game game = new Game();
+    private final KeyboardController controller = new KeyboardController(game);
+
+    // Preme e rilascia un tasto
+    private void tap(int keyCode) {
+        controller.press(keyCode);
+        controller.release(keyCode);
+    }
+
     @Test
     void enterStartsTheGame() {
-        Game game = new Game();
-        KeyboardController controller = new KeyboardController(game);
-        controller.handleKey(KeyEvent.VK_ENTER);
+        tap(KeyEvent.VK_ENTER);
         assertEquals(GameState.PLAYING, game.getState());
     }
 
     @Test
+    void keysOneAndTwoChooseThePlayers() {
+        tap(KeyEvent.VK_2);
+        assertEquals(2, game.getPlayers());
+        tap(KeyEvent.VK_1);
+        assertEquals(1, game.getPlayers());
+    }
+
+    @Test
     void wasdMovesNeon() {
-        Game game = new Game();
-        KeyboardController controller = new KeyboardController(game);
-        controller.handleKey(KeyEvent.VK_ENTER);
+        tap(KeyEvent.VK_ENTER);
         int x = game.getNeon().getX();
         int y = game.getNeon().getY();
 
-        controller.handleKey(KeyEvent.VK_D);
+        controller.press(KeyEvent.VK_D);
+        controller.update();
         assertEquals(x + Astronaut.STEP, game.getNeon().getX());
-        controller.handleKey(KeyEvent.VK_A);
-        assertEquals(x, game.getNeon().getX());
-        controller.handleKey(KeyEvent.VK_S);
+        controller.release(KeyEvent.VK_D);
+
+        controller.press(KeyEvent.VK_S);
+        controller.update();
         assertEquals(y + Astronaut.STEP, game.getNeon().getY());
-        controller.handleKey(KeyEvent.VK_W);
-        assertEquals(y, game.getNeon().getY());
+    }
+
+    @Test
+    void neonKeepsMovingWhileTheKeyIsHeld() {
+        tap(KeyEvent.VK_ENTER);
+        int x = game.getNeon().getX();
+        controller.press(KeyEvent.VK_D);
+        controller.update();
+        controller.update();
+        assertEquals(x + 2 * Astronaut.STEP, game.getNeon().getX());
+    }
+
+    @Test
+    void neonStopsWhenTheKeyIsReleased() {
+        tap(KeyEvent.VK_ENTER);
+        int x = game.getNeon().getX();
+        tap(KeyEvent.VK_D);
+        controller.update();
+        assertEquals(x, game.getNeon().getX());
+    }
+
+    @Test
+    void arrowsMoveXenon() {
+        tap(KeyEvent.VK_2);
+        tap(KeyEvent.VK_ENTER);
+        int x = game.getXenon().getX();
+        controller.press(KeyEvent.VK_RIGHT);
+        controller.update();
+        assertEquals(x + Astronaut.STEP, game.getXenon().getX());
     }
 
     @Test
     void arrowsDoNotMoveNeon() {
-        Game game = new Game();
-        KeyboardController controller = new KeyboardController(game);
-        controller.handleKey(KeyEvent.VK_ENTER);
+        tap(KeyEvent.VK_2);
+        tap(KeyEvent.VK_ENTER);
         int x = game.getNeon().getX();
-        controller.handleKey(KeyEvent.VK_RIGHT);
+        controller.press(KeyEvent.VK_RIGHT);
+        controller.update();
         assertEquals(x, game.getNeon().getX());
+    }
+
+    @Test
+    void neonAndXenonMoveTogether() {
+        tap(KeyEvent.VK_2);
+        tap(KeyEvent.VK_ENTER);
+        int neonX = game.getNeon().getX();
+        int xenonX = game.getXenon().getX();
+        controller.press(KeyEvent.VK_A);
+        controller.press(KeyEvent.VK_RIGHT);
+        controller.update();
+        assertEquals(neonX - Astronaut.STEP, game.getNeon().getX());
+        assertEquals(xenonX + Astronaut.STEP, game.getXenon().getX());
     }
 }

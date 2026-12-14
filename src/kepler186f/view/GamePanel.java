@@ -3,9 +3,9 @@ package kepler186f.view;
 import kepler186f.model.Astronaut;
 import kepler186f.model.Game;
 import kepler186f.model.GameState;
+import kepler186f.model.Rock;
 
 import javax.swing.JPanel;
-import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -20,8 +20,6 @@ public class GamePanel extends JPanel {
         setPreferredSize(new Dimension(Game.WIDTH, Game.HEIGHT));
         setBackground(new Color(40, 10, 20));
         setFocusable(true);
-        // Ridisegna circa 60 volte al secondo
-        new Timer(16, e -> repaint()).start();
     }
 
     @Override
@@ -30,25 +28,46 @@ public class GamePanel extends JPanel {
         if (game.getState() == GameState.HOME) {
             drawHome(g);
         } else {
-            drawNeon(g);
+            drawLocation(g);
+            drawAstronaut(g, game.getNeon(), Color.CYAN);
+            if (game.getPlayers() == 2) {
+                drawAstronaut(g, game.getXenon(), Color.MAGENTA);
+            }
         }
     }
 
     private void drawHome(Graphics g) {
         g.setColor(Color.WHITE);
         g.setFont(new Font("SansSerif", Font.BOLD, 48));
-        drawCentered(g, "Kepler-186f", Game.HEIGHT / 2 - 40);
-        g.setFont(new Font("SansSerif", Font.PLAIN, 24));
-        drawCentered(g, "Premi Invio per giocare", Game.HEIGHT / 2 + 20);
+        drawCentered(g, "Kepler-186f", Game.HEIGHT / 2 - 80);
+
+        g.setFont(new Font("SansSerif", Font.PLAIN, 28));
+        g.setColor(game.getPlayers() == 1 ? Color.YELLOW : Color.GRAY);
+        drawCentered(g, "1 giocatore", Game.HEIGHT / 2);
+        g.setColor(game.getPlayers() == 2 ? Color.YELLOW : Color.GRAY);
+        drawCentered(g, "2 giocatori", Game.HEIGHT / 2 + 40);
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("SansSerif", Font.PLAIN, 20));
+        drawCentered(g, "Premi 1 o 2 per scegliere, Invio per giocare", Game.HEIGHT / 2 + 110);
     }
 
-    private void drawNeon(Graphics g) {
-        Astronaut neon = game.getNeon();
-        g.setColor(Color.CYAN);
-        g.fillRect(neon.getX(), neon.getY(), Astronaut.SIZE, Astronaut.SIZE);
+    private void drawLocation(Graphics g) {
+        g.setColor(Color.GRAY);
+        for (Rock rock : game.getLocation().getRocks()) {
+            g.fillRect(rock.getX(), rock.getY(), rock.getWidth(), rock.getHeight());
+        }
         g.setColor(Color.WHITE);
         g.setFont(new Font("SansSerif", Font.PLAIN, 18));
-        g.drawString(neon.getName(), neon.getX(), neon.getY() - 6);
+        g.drawString(game.getLocation().getName(), 10, 24);
+    }
+
+    private void drawAstronaut(Graphics g, Astronaut astronaut, Color color) {
+        g.setColor(color);
+        g.fillRect(astronaut.getX(), astronaut.getY(), Astronaut.SIZE, Astronaut.SIZE);
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("SansSerif", Font.PLAIN, 18));
+        g.drawString(astronaut.getName(), astronaut.getX(), astronaut.getY() - 6);
     }
 
     private void drawCentered(Graphics g, String text, int y) {
