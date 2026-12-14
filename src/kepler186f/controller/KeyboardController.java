@@ -5,10 +5,14 @@ import kepler186f.model.Game;
 
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.HashSet;
+import java.util.Set;
 
 public class KeyboardController extends KeyAdapter {
 
     private final Game game;
+    // Tasti tenuti premuti in questo momento
+    private final Set<Integer> pressedKeys = new HashSet<>();
 
     public KeyboardController(Game game) {
         this.game = game;
@@ -16,16 +20,37 @@ public class KeyboardController extends KeyAdapter {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        handleKey(e.getKeyCode());
+        press(e.getKeyCode());
     }
 
-    public void handleKey(int keyCode) {
+    @Override
+    public void keyReleased(KeyEvent e) {
+        release(e.getKeyCode());
+    }
+
+    public void press(int keyCode) {
+        pressedKeys.add(keyCode);
         switch (keyCode) {
             case KeyEvent.VK_ENTER -> game.start();
-            case KeyEvent.VK_W -> game.moveNeon(Direction.UP);
-            case KeyEvent.VK_S -> game.moveNeon(Direction.DOWN);
-            case KeyEvent.VK_A -> game.moveNeon(Direction.LEFT);
-            case KeyEvent.VK_D -> game.moveNeon(Direction.RIGHT);
+            case KeyEvent.VK_1 -> game.selectPlayers(1);
+            case KeyEvent.VK_2 -> game.selectPlayers(2);
         }
+    }
+
+    public void release(int keyCode) {
+        pressedKeys.remove(keyCode);
+    }
+
+    // Chiamato a ogni giro del timer: muove chi ha il tasto premuto
+    public void update() {
+        if (pressedKeys.contains(KeyEvent.VK_W)) game.moveNeon(Direction.UP);
+        if (pressedKeys.contains(KeyEvent.VK_S)) game.moveNeon(Direction.DOWN);
+        if (pressedKeys.contains(KeyEvent.VK_A)) game.moveNeon(Direction.LEFT);
+        if (pressedKeys.contains(KeyEvent.VK_D)) game.moveNeon(Direction.RIGHT);
+
+        if (pressedKeys.contains(KeyEvent.VK_UP)) game.moveXenon(Direction.UP);
+        if (pressedKeys.contains(KeyEvent.VK_DOWN)) game.moveXenon(Direction.DOWN);
+        if (pressedKeys.contains(KeyEvent.VK_LEFT)) game.moveXenon(Direction.LEFT);
+        if (pressedKeys.contains(KeyEvent.VK_RIGHT)) game.moveXenon(Direction.RIGHT);
     }
 }
