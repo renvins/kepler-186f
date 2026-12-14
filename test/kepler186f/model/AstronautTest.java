@@ -2,14 +2,19 @@ package kepler186f.model;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AstronautTest {
 
+    // Luogo senza rocce, per provare solo il movimento
+    private final Location empty = new Location("Vuoto", List.of());
+
     @Test
     void movesRight() {
         Astronaut neon = new Astronaut("Neon", 100, 100);
-        neon.move(Direction.RIGHT);
+        neon.move(Direction.RIGHT, empty);
         assertEquals(100 + Astronaut.STEP, neon.getX());
         assertEquals(100, neon.getY());
     }
@@ -17,56 +22,72 @@ class AstronautTest {
     @Test
     void movesLeft() {
         Astronaut neon = new Astronaut("Neon", 100, 100);
-        neon.move(Direction.LEFT);
+        neon.move(Direction.LEFT, empty);
         assertEquals(100 - Astronaut.STEP, neon.getX());
     }
 
     @Test
     void movesUp() {
         Astronaut neon = new Astronaut("Neon", 100, 100);
-        neon.move(Direction.UP);
+        neon.move(Direction.UP, empty);
         assertEquals(100 - Astronaut.STEP, neon.getY());
     }
 
     @Test
     void movesDown() {
         Astronaut neon = new Astronaut("Neon", 100, 100);
-        neon.move(Direction.DOWN);
+        neon.move(Direction.DOWN, empty);
         assertEquals(100 + Astronaut.STEP, neon.getY());
     }
 
     @Test
     void doesNotLeaveFromTheLeft() {
         Astronaut neon = new Astronaut("Neon", 0, 100);
-        neon.move(Direction.LEFT);
+        neon.move(Direction.LEFT, empty);
         assertEquals(0, neon.getX());
     }
 
     @Test
     void doesNotLeaveFromTheRight() {
         Astronaut neon = new Astronaut("Neon", Game.WIDTH - Astronaut.SIZE, 100);
-        neon.move(Direction.RIGHT);
+        neon.move(Direction.RIGHT, empty);
         assertEquals(Game.WIDTH - Astronaut.SIZE, neon.getX());
     }
 
     @Test
     void doesNotLeaveFromTheTop() {
         Astronaut neon = new Astronaut("Neon", 100, 0);
-        neon.move(Direction.UP);
+        neon.move(Direction.UP, empty);
         assertEquals(0, neon.getY());
     }
 
     @Test
     void doesNotLeaveFromTheBottom() {
         Astronaut neon = new Astronaut("Neon", 100, Game.HEIGHT - Astronaut.SIZE);
-        neon.move(Direction.DOWN);
+        neon.move(Direction.DOWN, empty);
         assertEquals(Game.HEIGHT - Astronaut.SIZE, neon.getY());
     }
 
     @Test
     void stopsExactlyAtTheEdge() {
         Astronaut neon = new Astronaut("Neon", 1, 100);
-        neon.move(Direction.LEFT);
+        neon.move(Direction.LEFT, empty);
         assertEquals(0, neon.getX());
+    }
+
+    @Test
+    void doesNotWalkThroughARock() {
+        Location location = new Location("Test", List.of(new Rock(200, 100, 50, 50)));
+        Astronaut neon = new Astronaut("Neon", 200 - Astronaut.SIZE, 100);
+        neon.move(Direction.RIGHT, location);
+        assertEquals(200 - Astronaut.SIZE, neon.getX());
+    }
+
+    @Test
+    void walksAlongARock() {
+        Location location = new Location("Test", List.of(new Rock(200, 100, 50, 50)));
+        Astronaut neon = new Astronaut("Neon", 200 - Astronaut.SIZE, 100);
+        neon.move(Direction.DOWN, location);
+        assertEquals(100 + Astronaut.STEP, neon.getY());
     }
 }
