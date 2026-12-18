@@ -8,6 +8,8 @@ public class Astronaut {
     private final String name;
     private int x;
     private int y;
+    // Da che parte guarda: serve a disegnarlo
+    private Direction facing = Direction.DOWN;
 
     public Astronaut(String name, int x, int y) {
         this.name = name;
@@ -16,6 +18,7 @@ public class Astronaut {
     }
 
     public void move(Direction direction, Location location) {
+        facing = direction;
         int newX = x;
         int newY = y;
         switch (direction) {
@@ -34,6 +37,12 @@ public class Astronaut {
         }
     }
 
+    // Mette l'astronauta in un punto preciso, per esempio quando cambia luogo
+    public void moveTo(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
     public String getName() {
         return name;
     }
@@ -44,5 +53,9 @@ public class Astronaut {
 
     public int getY() {
         return y;
+    }
+
+    public Direction getFacing() {
+        return facing;
     }
 }
