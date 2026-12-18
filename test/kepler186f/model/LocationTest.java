@@ -23,9 +23,15 @@ class LocationTest {
     }
 
     @Test
-    void landingSiteHasNameAndRocks() {
-        Location site = Location.landingSite();
-        assertEquals("Sito di atterraggio", site.getName());
-        assertFalse(site.getRocks().isEmpty());
+    void hasNoExitsIfNoneAreGiven() {
+        Location location = new Location("Vuoto", List.of());
+        assertTrue(location.getExits().isEmpty());
+    }
+
+    @Test
+    void keepsItsExits() {
+        Exit exit = new Exit(0, 280, 40, 160, "Lago Specchio", 80, 344);
+        Location location = new Location("Test", List.of(), List.of(exit));
+        assertEquals(List.of(exit), location.getExits());
     }
 }

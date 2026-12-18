@@ -90,4 +90,34 @@ class AstronautTest {
         neon.move(Direction.DOWN, location);
         assertEquals(100 + Astronaut.STEP, neon.getY());
     }
+
+    @Test
+    void moveToPutsTheAstronautSomewhereElse() {
+        Astronaut neon = new Astronaut("Neon", 100, 100);
+        neon.moveTo(500, 300);
+        assertEquals(500, neon.getX());
+        assertEquals(300, neon.getY());
+    }
+
+    @Test
+    void startsFacingDown() {
+        Astronaut neon = new Astronaut("Neon", 100, 100);
+        assertEquals(Direction.DOWN, neon.getFacing());
+    }
+
+    @Test
+    void facesTheDirectionOfTheMovement() {
+        Astronaut neon = new Astronaut("Neon", 100, 100);
+        neon.move(Direction.LEFT, empty);
+        assertEquals(Direction.LEFT, neon.getFacing());
+    }
+
+    @Test
+    void turnsTowardsARockEvenIfItCannotMove() {
+        Location location = new Location("Test", List.of(new Rock(200, 100, 50, 50)));
+        Astronaut neon = new Astronaut("Neon", 200 - Astronaut.SIZE, 100);
+        neon.move(Direction.RIGHT, location);
+        assertEquals(Direction.RIGHT, neon.getFacing());
+        assertEquals(200 - Astronaut.SIZE, neon.getX());
+    }
 }

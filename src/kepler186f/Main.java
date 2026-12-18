@@ -29,6 +29,7 @@ public class Main {
             // Ciclo di gioco: circa 60 volte al secondo muove e ridisegna
             new Timer(16, e -> {
                 controller.update();
+                game.tick();
                 panel.repaint();
             }).start();
         });

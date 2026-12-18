@@ -2,12 +2,13 @@ package kepler186f.controller;
 
 import kepler186f.model.Astronaut;
 import kepler186f.model.Game;
-import kepler186f.model.GameState;
 import org.junit.jupiter.api.Test;
 
 import java.awt.event.KeyEvent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KeyboardControllerTest {
 
@@ -23,7 +24,7 @@ class KeyboardControllerTest {
     @Test
     void enterStartsTheGame() {
         tap(KeyEvent.VK_ENTER);
-        assertEquals(GameState.PLAYING, game.getState());
+        assertFalse(game.isHome());
     }
 
     @Test
@@ -100,5 +101,13 @@ class KeyboardControllerTest {
         controller.update();
         assertEquals(neonX - Astronaut.STEP, game.getNeon().getX());
         assertEquals(xenonX + Astronaut.STEP, game.getXenon().getX());
+    }
+
+    @Test
+    void hOpensAndClosesTheHelp() {
+        tap(KeyEvent.VK_H);
+        assertTrue(game.isHelpOpen());
+        tap(KeyEvent.VK_H);
+        assertFalse(game.isHelpOpen());
     }
 }
