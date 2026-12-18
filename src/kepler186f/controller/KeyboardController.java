@@ -34,6 +34,7 @@ public class KeyboardController extends KeyAdapter {
             case KeyEvent.VK_ENTER -> game.start();
             case KeyEvent.VK_1 -> game.selectPlayers(1);
             case KeyEvent.VK_2 -> game.selectPlayers(2);
+            case KeyEvent.VK_H -> game.toggleHelp();
         }
     }
 
