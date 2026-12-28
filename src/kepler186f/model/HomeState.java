@@ -1,6 +1,6 @@
 package kepler186f.model;
 
-// La home: si scelgono i giocatori e si inizia la partita
+// La home: si scelgono i giocatori, poi Elio spiega la missione
 public class HomeState implements GameState {
 
     @Override
@@ -12,7 +12,7 @@ public class HomeState implements GameState {
 
     @Override
     public void start(Game game) {
-        game.setState(new PlayingState());
+        game.setState(new BriefingState());
     }
 
     @Override
