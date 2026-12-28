@@ -2,12 +2,14 @@ package kepler186f.controller;
 
 import kepler186f.model.Astronaut;
 import kepler186f.model.Game;
+import kepler186f.model.Item;
 import org.junit.jupiter.api.Test;
 
 import java.awt.event.KeyEvent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KeyboardControllerTest {
@@ -19,6 +21,12 @@ class KeyboardControllerTest {
     private void tap(int keyCode) {
         controller.press(keyCode);
         controller.release(keyCode);
+    }
+
+    // Il primo Invio parte dalla home, il secondo chiude il messaggio iniziale
+    private void startPlaying() {
+        tap(KeyEvent.VK_ENTER);
+        tap(KeyEvent.VK_ENTER);
     }
 
     @Test
@@ -37,7 +45,7 @@ class KeyboardControllerTest {
 
     @Test
     void wasdMovesNeon() {
-        tap(KeyEvent.VK_ENTER);
+        startPlaying();
         int x = game.getNeon().getX();
         int y = game.getNeon().getY();
 
@@ -53,7 +61,7 @@ class KeyboardControllerTest {
 
     @Test
     void neonKeepsMovingWhileTheKeyIsHeld() {
-        tap(KeyEvent.VK_ENTER);
+        startPlaying();
         int x = game.getNeon().getX();
         controller.press(KeyEvent.VK_D);
         controller.update();
@@ -63,7 +71,7 @@ class KeyboardControllerTest {
 
     @Test
     void neonStopsWhenTheKeyIsReleased() {
-        tap(KeyEvent.VK_ENTER);
+        startPlaying();
         int x = game.getNeon().getX();
         tap(KeyEvent.VK_D);
         controller.update();
@@ -73,7 +81,7 @@ class KeyboardControllerTest {
     @Test
     void arrowsMoveXenon() {
         tap(KeyEvent.VK_2);
-        tap(KeyEvent.VK_ENTER);
+        startPlaying();
         int x = game.getXenon().getX();
         controller.press(KeyEvent.VK_RIGHT);
         controller.update();
@@ -83,7 +91,7 @@ class KeyboardControllerTest {
     @Test
     void arrowsDoNotMoveNeon() {
         tap(KeyEvent.VK_2);
-        tap(KeyEvent.VK_ENTER);
+        startPlaying();
         int x = game.getNeon().getX();
         controller.press(KeyEvent.VK_RIGHT);
         controller.update();
@@ -93,7 +101,7 @@ class KeyboardControllerTest {
     @Test
     void neonAndXenonMoveTogether() {
         tap(KeyEvent.VK_2);
-        tap(KeyEvent.VK_ENTER);
+        startPlaying();
         int neonX = game.getNeon().getX();
         int xenonX = game.getXenon().getX();
         controller.press(KeyEvent.VK_A);
@@ -109,5 +117,44 @@ class KeyboardControllerTest {
         assertTrue(game.isHelpOpen());
         tap(KeyEvent.VK_H);
         assertFalse(game.isHelpOpen());
+    }
+
+    @Test
+    void enterClosesTheBriefing() {
+        tap(KeyEvent.VK_ENTER);
+        assertTrue(game.isBriefing());
+        tap(KeyEvent.VK_ENTER);
+        assertFalse(game.isBriefing());
+        // Lo stesso Invio non deve far agire anche Xenon
+        assertNull(game.getMessage());
+    }
+
+    @Test
+    void eIsTheActionKeyOfNeon() {
+        startPlaying();
+        game.getNeon().moveTo(620, 260);
+        tap(KeyEvent.VK_E);
+        assertTrue(game.getNeon().getInventory().contains(Item.EMPTY_CONTAINER));
+    }
+
+    @Test
+    void enterIsTheActionKeyOfXenon() {
+        tap(KeyEvent.VK_2);
+        startPlaying();
+        game.getXenon().moveTo(620, 260);
+        tap(KeyEvent.VK_ENTER);
+        assertTrue(game.getXenon().getInventory().contains(Item.EMPTY_CONTAINER));
+    }
+
+    @Test
+    void holdingTheActionKeyActsOnlyOnce() {
+        startPlaying();
+        game.getNeon().getInventory().add(Item.ENERGY_CELL);
+        game.getNeon().getInventory().add(Item.ANTENNA);
+        game.getNeon().moveTo(620, 260);
+        // Tenendo premuto un tasto, il sistema manda tante pressioni di fila
+        controller.press(KeyEvent.VK_E);
+        controller.press(KeyEvent.VK_E);
+        assertEquals(1, game.getShuttle().getInstalledParts());
     }
 }
