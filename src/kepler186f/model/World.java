@@ -15,6 +15,18 @@ public class World {
 
     // La navetta nel sito di atterraggio: blocca il passaggio come una roccia
     public static final Rock BARIUM = new Rock(540, 130, 200, 120);
+    // L'acqua del Lago Specchio
+    public static final Rock WATER = new Rock(420, 200, 440, 300);
+    // La sonda Seed-1 sull'altopiano
+    public static final Rock PROBE = new Rock(1040, 200, 96, 80);
+
+    // Dove si trovano gli oggetti
+    public static final int ENERGY_CELL_X = 110;
+    public static final int ENERGY_CELL_Y = 380;
+    public static final int SAMPLE_X = 560;
+    public static final int SAMPLE_Y = 430;
+    public static final int ANTENNA_X = 1072;
+    public static final int ANTENNA_Y = 300;
 
     // Le uscite stanno sul bordo sinistro e destro, a meta' altezza
     private static final int EXIT_WIDTH = 40;
@@ -26,6 +38,7 @@ public class World {
     private static final int ARRIVAL_Y = 344;
 
     private final Map<String, Location> locations = new LinkedHashMap<>();
+    private final Shuttle shuttle = new Shuttle(BARIUM);
 
     // Mappa: Foresta <- Sito di atterraggio -> Lago -> Grotta -> Altopiano
     public World() {
@@ -36,7 +49,7 @@ public class World {
                 new Rock(300, 500, 160, 70),
                 new Rock(880, 480, 140, 90),
                 new Rock(600, 600, 80, 60)
-        ), List.of(left(FOREST), right(LAKE))));
+        ), List.of(left(FOREST), right(LAKE)), List.of(shuttle)));
 
         add(new Location(FOREST, List.of(
                 new Rock(200, 80, 100, 100),
@@ -45,12 +58,18 @@ public class World {
                 new Rock(700, 90, 100, 120),
                 new Rock(850, 450, 110, 110),
                 new Rock(600, 560, 80, 80)
-        ), List.of(right(LANDING_SITE))));
+        ), List.of(right(LANDING_SITE)), List.of(
+                new DroppedItem(Item.ENERGY_CELL, ENERGY_CELL_X, ENERGY_CELL_Y),
+                new DroppedItem(Item.RED_SAMPLE, SAMPLE_X, SAMPLE_Y),
+                new BreathingPlant(1000, 160),
+                new BreathingPlant(340, 330),
+                new BreathingPlant(170, 600)
+        )));
 
         // L'unico ostacolo del lago e' l'acqua
         add(new Location(LAKE, List.of(
-                new Rock(420, 200, 440, 300)
-        ), List.of(left(LANDING_SITE), right(CAVE))));
+                WATER
+        ), List.of(left(LANDING_SITE), right(CAVE)), List.of(new Lake(WATER))));
 
         add(new Location(CAVE, List.of(
                 new Rock(150, 120, 200, 100),
@@ -61,10 +80,13 @@ public class World {
         ), List.of(left(LAKE), right(PLATEAU))));
 
         add(new Location(PLATEAU, List.of(
+                PROBE,
                 new Rock(300, 150, 120, 120),
                 new Rock(600, 250, 80, 80),
                 new Rock(800, 450, 150, 100)
-        ), List.of(left(CAVE))));
+        ), List.of(left(CAVE)), List.of(
+                new DroppedItem(Item.ANTENNA, ANTENNA_X, ANTENNA_Y)
+        )));
     }
 
     private void add(Location location) {
@@ -83,6 +105,10 @@ public class World {
 
     public Location get(String name) {
         return locations.get(name);
+    }
+
+    public Shuttle getShuttle() {
+        return shuttle;
     }
 
     public Collection<Location> getLocations() {
