@@ -13,6 +13,21 @@ public class Elio {
     private int ticksLeft;
     private final List<MessageListener> listeners = new ArrayList<>();
 
+    // Il messaggio iniziale: cosa è successo, cosa fare e i comandi di chi gioca
+    public static List<String> briefing(int players) {
+        List<String> lines = new ArrayList<>(List.of(
+                "Un brillamento ha fatto cadere la Barium su Kepler-186f.",
+                "Si sono rotte tre cose: la cella energetica, l'antenna e la riserva di refrigerante.",
+                "Missione: installare i tre pezzi sulla Barium e portare a bordo un campione rosso.",
+                "La cella energetica è caduta nella Foresta Cremisi, a sinistra.",
+                "Attenzione all'ossigeno: le piante respiranti della foresta ne ridanno un po'.",
+                "Neon: W A S D per muoversi, E per agire"));
+        if (players == 2) {
+            lines.add("Xenon: frecce per muoversi, Invio per agire");
+        }
+        return lines;
+    }
+
     public void addListener(MessageListener listener) {
         listeners.add(listener);
     }

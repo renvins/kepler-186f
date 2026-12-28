@@ -4,12 +4,16 @@ public class Astronaut {
 
     public static final int SIZE = 32;
     public static final int STEP = 4;
+    // Con il contenitore pieno si cammina più piano
+    public static final int HEAVY_STEP = 2;
 
     private final String name;
     private int x;
     private int y;
     // Da che parte guarda: serve a disegnarlo
     private Direction facing = Direction.DOWN;
+    private final Inventory inventory = new Inventory();
+    private final Oxygen oxygen = new Oxygen();
 
     public Astronaut(String name, int x, int y) {
         this.name = name;
@@ -18,14 +22,18 @@ public class Astronaut {
     }
 
     public void move(Direction direction, Location location) {
+        if (isFainted()) {
+            return;
+        }
         facing = direction;
+        int step = inventory.contains(Item.FULL_CONTAINER) ? HEAVY_STEP : STEP;
         int newX = x;
         int newY = y;
         switch (direction) {
-            case UP -> newY -= STEP;
-            case DOWN -> newY += STEP;
-            case LEFT -> newX -= STEP;
-            case RIGHT -> newX += STEP;
+            case UP -> newY -= step;
+            case DOWN -> newY += step;
+            case LEFT -> newX -= step;
+            case RIGHT -> newX += step;
         }
         // L'astronauta non deve uscire dal mondo
         newX = Math.max(0, Math.min(newX, Game.WIDTH - SIZE));
@@ -57,5 +65,18 @@ public class Astronaut {
 
     public Direction getFacing() {
         return facing;
+    }
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public Oxygen getOxygen() {
+        return oxygen;
+    }
+
+    // Senza ossigeno l'astronauta sviene
+    public boolean isFainted() {
+        return oxygen.isEmpty();
     }
 }

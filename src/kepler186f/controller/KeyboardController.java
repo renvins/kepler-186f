@@ -29,9 +29,17 @@ public class KeyboardController extends KeyAdapter {
     }
 
     public void press(int keyCode) {
-        pressedKeys.add(keyCode);
+        // Se il tasto è già premuto non si ripete l'azione
+        if (!pressedKeys.add(keyCode)) {
+            return;
+        }
         switch (keyCode) {
-            case KeyEvent.VK_ENTER -> game.start();
+            case KeyEvent.VK_ENTER -> {
+                // Prima l'azione: così l'Invio che inizia la partita non fa agire anche Xenon
+                game.actXenon();
+                game.start();
+            }
+            case KeyEvent.VK_E -> game.actNeon();
             case KeyEvent.VK_1 -> game.selectPlayers(1);
             case KeyEvent.VK_2 -> game.selectPlayers(2);
             case KeyEvent.VK_H -> game.toggleHelp();

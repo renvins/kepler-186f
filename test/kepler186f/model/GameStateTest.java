@@ -19,14 +19,25 @@ class GameStateTest {
     }
 
     @Test
-    void startGoesFromTheHomeToTheGame() {
+    void startGoesFromTheHomeToTheBriefing() {
         game.start();
+        assertInstanceOf(BriefingState.class, game.getState());
+        assertTrue(game.isBriefing());
+        assertFalse(game.isHome());
+    }
+
+    @Test
+    void closingTheBriefingBeginsTheGame() {
+        game.start();
+        game.start();
+        assertFalse(game.isBriefing());
         assertInstanceOf(PlayingState.class, game.getState());
         assertFalse(game.isHome());
     }
 
     @Test
     void startDoesNothingDuringTheGame() {
+        game.start();
         game.start();
         GameState playing = game.getState();
         game.start();
@@ -45,6 +56,7 @@ class GameStateTest {
     @Test
     void helpGoesBackToTheGame() {
         game.start();
+        game.start();
         GameState playing = game.getState();
         game.toggleHelp();
         assertInstanceOf(HelpState.class, game.getState());
@@ -59,5 +71,32 @@ class GameStateTest {
         game.start();
         assertInstanceOf(HelpState.class, game.getState());
         assertEquals(1, game.getPlayers());
+    }
+
+    @Test
+    void helpGoesBackToTheBriefing() {
+        game.start();
+        game.toggleHelp();
+        assertTrue(game.isHelpOpen());
+        assertTrue(game.isBriefing());
+        game.toggleHelp();
+        assertInstanceOf(BriefingState.class, game.getState());
+    }
+
+    @Test
+    void nobodyMovesDuringTheBriefing() {
+        game.start();
+        int x = game.getNeon().getX();
+        game.moveNeon(Direction.RIGHT);
+        assertEquals(x, game.getNeon().getX());
+    }
+
+    @Test
+    void theOxygenDoesNotGoDownDuringTheBriefing() {
+        game.start();
+        for (int i = 0; i < Oxygen.TICKS_PER_UNIT; i++) {
+            game.tick();
+        }
+        assertTrue(game.getNeon().getOxygen().isFull());
     }
 }

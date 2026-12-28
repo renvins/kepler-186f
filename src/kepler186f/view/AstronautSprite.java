@@ -3,6 +3,7 @@ package kepler186f.view;
 import kepler186f.model.Astronaut;
 
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 // Disegna un astronauta prendendo il fotogramma giusto dalla sua immagine.
@@ -36,8 +37,14 @@ public class AstronautSprite {
         int y = astronaut.getY() + Astronaut.SIZE - height;
         int sourceX = column * FRAME_WIDTH;
         int sourceY = row * FRAME_HEIGHT;
-        g.drawImage(image, x, y, x + width, y + height,
+        Graphics2D g2 = (Graphics2D) g.create();
+        if (astronaut.isFainted()) {
+            // Chi è svenuto è sdraiato a terra
+            g2.rotate(Math.PI / 2, astronaut.getX() + Astronaut.SIZE / 2.0, astronaut.getY() + Astronaut.SIZE / 2.0);
+        }
+        g2.drawImage(image, x, y, x + width, y + height,
                 sourceX, sourceY, sourceX + FRAME_WIDTH, sourceY + FRAME_HEIGHT, null);
+        g2.dispose();
     }
 
     // Se si e' spostato dall'ultimo disegno cammina, altrimenti sta fermo

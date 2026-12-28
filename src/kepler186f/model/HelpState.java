@@ -20,6 +20,11 @@ public class HelpState implements GameState {
     }
 
     @Override
+    public boolean isBriefing() {
+        return previous.isBriefing();
+    }
+
+    @Override
     public boolean isHelpOpen() {
         return true;
     }

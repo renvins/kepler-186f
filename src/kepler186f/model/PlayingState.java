@@ -21,8 +21,21 @@ public class PlayingState implements GameState {
     }
 
     @Override
+    public void actNeon(Game game) {
+        game.act(game.getNeon());
+    }
+
+    @Override
+    public void actXenon(Game game) {
+        if (game.getPlayers() == 2) {
+            game.act(game.getXenon());
+        }
+    }
+
+    @Override
     public void tick(Game game) {
         game.tickElio();
+        game.consumeOxygen();
         game.checkExits();
     }
 }

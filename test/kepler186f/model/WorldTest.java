@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WorldTest {
@@ -61,5 +62,27 @@ class WorldTest {
     @Test
     void theBariumIsOnTheLandingSite() {
         assertTrue(world.get(World.LANDING_SITE).getRocks().contains(World.BARIUM));
+    }
+
+    @Test
+    void everythingCanBeReached() {
+        for (Location location : world.getLocations()) {
+            for (Interactable thing : location.getInteractables()) {
+                Astronaut neon = new Astronaut("Neon", thing.getX(), thing.getY() + thing.getHeight());
+                assertTrue(location.isFree(neon.getX(), neon.getY(), Astronaut.SIZE));
+                assertSame(thing, location.closestTo(neon));
+            }
+        }
+    }
+
+    @Test
+    void theForestHasThreeBreathingPlants() {
+        int plants = 0;
+        for (Interactable thing : world.get(World.FOREST).getInteractables()) {
+            if (thing instanceof BreathingPlant) {
+                plants++;
+            }
+        }
+        assertEquals(3, plants);
     }
 }

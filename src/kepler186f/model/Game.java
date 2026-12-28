@@ -1,5 +1,7 @@
 package kepler186f.model;
 
+import java.util.List;
+
 public class Game {
 
     public static final int WIDTH = 1280;
@@ -37,12 +39,20 @@ public class Game {
         state.moveXenon(this, direction);
     }
 
+    public void actNeon() {
+        state.actNeon(this);
+    }
+
+    public void actXenon() {
+        state.actXenon(this);
+    }
+
     // Chiamato a ogni giro del ciclo di gioco
     public void tick() {
         state.tick(this);
     }
 
-    // Sblocca il passaggio per l'altopiano (dallo sprint 4, con la cella energetica)
+    // Sblocca il passaggio per l'altopiano quando la cella energetica è installata
     public void openPlateau() {
         plateauOpen = true;
     }
@@ -62,6 +72,34 @@ public class Game {
 
     void tickElio() {
         elio.tick();
+    }
+
+    void consumeOxygen() {
+        for (Astronaut astronaut : getAstronauts()) {
+            if (astronaut.isFainted()) {
+                continue;
+            }
+            astronaut.getOxygen().tick();
+            if (astronaut.isFainted()) {
+                elio.say(astronaut.getName() + " è svenuto: ha finito l'ossigeno.");
+            }
+        }
+    }
+
+    // L'astronauta agisce sulla cosa più vicina
+    void act(Astronaut astronaut) {
+        if (astronaut.isFainted()) {
+            return;
+        }
+        Interactable thing = location.closestTo(astronaut);
+        if (thing == null) {
+            elio.say("Qui vicino non c'è niente da raccogliere.");
+            return;
+        }
+        elio.say(thing.use(astronaut));
+        if (getShuttle().isInstalled(Item.ENERGY_CELL)) {
+            openPlateau();
+        }
     }
 
     void checkExits() {
@@ -114,6 +152,15 @@ public class Game {
         return xenon;
     }
 
+    // Chi sta giocando: solo Neon, oppure Neon e Xenon
+    public List<Astronaut> getAstronauts() {
+        return players == 2 ? List.of(neon, xenon) : List.of(neon);
+    }
+
+    public Shuttle getShuttle() {
+        return world.getShuttle();
+    }
+
     public Location getLocation() {
         return location;
     }
@@ -124,6 +171,10 @@ public class Game {
 
     public boolean isHome() {
         return state.isHome();
+    }
+
+    public boolean isBriefing() {
+        return state.isBriefing();
     }
 
     public boolean isHelpOpen() {

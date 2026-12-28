@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AstronautTest {
 
@@ -119,5 +121,38 @@ class AstronautTest {
         neon.move(Direction.RIGHT, location);
         assertEquals(Direction.RIGHT, neon.getFacing());
         assertEquals(200 - Astronaut.SIZE, neon.getX());
+    }
+
+    @Test
+    void movesMoreSlowlyWithTheFullContainer() {
+        Astronaut neon = new Astronaut("Neon", 100, 100);
+        neon.getInventory().add(Item.FULL_CONTAINER);
+        neon.move(Direction.RIGHT, empty);
+        assertEquals(100 + Astronaut.HEAVY_STEP, neon.getX());
+        assertTrue(Astronaut.HEAVY_STEP < Astronaut.STEP);
+    }
+
+    @Test
+    void theEmptyContainerIsNotHeavy() {
+        Astronaut neon = new Astronaut("Neon", 100, 100);
+        neon.getInventory().add(Item.EMPTY_CONTAINER);
+        neon.move(Direction.RIGHT, empty);
+        assertEquals(100 + Astronaut.STEP, neon.getX());
+    }
+
+    @Test
+    void faintsWithoutOxygen() {
+        Astronaut neon = new Astronaut("Neon", 100, 100);
+        assertFalse(neon.isFainted());
+        neon.getOxygen().consume(Oxygen.MAX);
+        assertTrue(neon.isFainted());
+    }
+
+    @Test
+    void doesNotMoveWhenFainted() {
+        Astronaut neon = new Astronaut("Neon", 100, 100);
+        neon.getOxygen().consume(Oxygen.MAX);
+        neon.move(Direction.RIGHT, empty);
+        assertEquals(100, neon.getX());
     }
 }

@@ -77,8 +77,7 @@ class GameTest {
 
     @Test
     void neonMovesDuringTheGame() {
-        Game game = new Game();
-        game.start();
+        Game game = playing(1);
         int x = game.getNeon().getX();
         game.moveNeon(Direction.RIGHT);
         assertEquals(x + Astronaut.STEP, game.getNeon().getX());
@@ -86,9 +85,7 @@ class GameTest {
 
     @Test
     void xenonMovesWithTwoPlayers() {
-        Game game = new Game();
-        game.selectPlayers(2);
-        game.start();
+        Game game = playing(2);
         int x = game.getXenon().getX();
         game.moveXenon(Direction.LEFT);
         assertEquals(x - Astronaut.STEP, game.getXenon().getX());
@@ -96,8 +93,7 @@ class GameTest {
 
     @Test
     void xenonDoesNotMoveWithOnePlayer() {
-        Game game = new Game();
-        game.start();
+        Game game = playing(1);
         int x = game.getXenon().getX();
         game.moveXenon(Direction.LEFT);
         assertEquals(x, game.getXenon().getX());
@@ -107,6 +103,8 @@ class GameTest {
     private Game playing(int players) {
         Game game = new Game();
         game.selectPlayers(players);
+        game.start();
+        // Il secondo Invio chiude il messaggio iniziale di Elio
         game.start();
         return game;
     }
@@ -231,5 +229,165 @@ class GameTest {
         goRight(game);
         Exit exit = game.getLocation().getExits().get(1);
         assertFalse(exit.contains(game.getNeon()));
+    }
+
+    // Porta Neon nella foresta, accanto alla cella energetica
+    private void goToTheEnergyCell(Game game) {
+        game.getNeon().moveTo(0, 344);
+        game.tick();
+        nextTo(game.getNeon(), World.ENERGY_CELL_X, World.ENERGY_CELL_Y);
+    }
+
+    private void nextTo(Astronaut astronaut, int x, int y) {
+        astronaut.moveTo(x, y + Interactable.SIZE);
+    }
+
+    private void goToTheBarium(Astronaut astronaut) {
+        astronaut.moveTo(620, 260);
+    }
+
+    @Test
+    void neonPicksUpTheItemNextToHim() {
+        Game game = playing(1);
+        goToTheEnergyCell(game);
+        game.actNeon();
+        assertTrue(game.getNeon().getInventory().contains(Item.ENERGY_CELL));
+        assertTrue(game.getMessage().contains("cella"));
+    }
+
+    @Test
+    void xenonHasHisOwnInventory() {
+        Game game = playing(2);
+        goToTheBarium(game.getXenon());
+        game.actXenon();
+        assertTrue(game.getXenon().getInventory().contains(Item.EMPTY_CONTAINER));
+        assertTrue(game.getNeon().getInventory().getItems().isEmpty());
+    }
+
+    @Test
+    void xenonCannotActWithOnePlayer() {
+        Game game = playing(1);
+        goToTheBarium(game.getXenon());
+        game.actXenon();
+        assertTrue(game.getXenon().getInventory().getItems().isEmpty());
+    }
+
+    @Test
+    void elioSaysWhenThereIsNothingToPickUp() {
+        Game game = playing(1);
+        game.getNeon().moveTo(100, 600);
+        game.actNeon();
+        assertTrue(game.getMessage().contains("niente"));
+    }
+
+    @Test
+    void installingTheEnergyCellOpensThePlateau() {
+        Game game = playing(1);
+        goToTheEnergyCell(game);
+        game.actNeon();
+        goRight(game);
+        goToTheBarium(game.getNeon());
+        assertFalse(game.isPlateauOpen());
+        game.actNeon();
+        assertTrue(game.isPlateauOpen());
+        assertEquals(1, game.getShuttle().getInstalledParts());
+    }
+
+    @Test
+    void theOtherPartsDoNotOpenThePlateau() {
+        Game game = playing(1);
+        game.getNeon().getInventory().add(Item.ANTENNA);
+        goToTheBarium(game.getNeon());
+        game.actNeon();
+        assertFalse(game.isPlateauOpen());
+    }
+
+    @Test
+    void theSampleGoesFromTheForestToTheBarium() {
+        Game game = playing(1);
+        game.getNeon().moveTo(0, 344);
+        game.tick();
+        nextTo(game.getNeon(), World.SAMPLE_X, World.SAMPLE_Y);
+        game.actNeon();
+        assertTrue(game.getNeon().getInventory().contains(Item.RED_SAMPLE));
+        goRight(game);
+        goToTheBarium(game.getNeon());
+        game.actNeon();
+        assertTrue(game.getShuttle().isSampleOnBoard());
+    }
+
+    @Test
+    void theOxygenGoesDownWhilePlaying() {
+        Game game = playing(2);
+        for (int i = 0; i < Oxygen.TICKS_PER_UNIT; i++) {
+            game.tick();
+        }
+        assertEquals(Oxygen.MAX - 1, game.getNeon().getOxygen().getLevel());
+        assertEquals(Oxygen.MAX - 1, game.getXenon().getOxygen().getLevel());
+    }
+
+    @Test
+    void theOxygenDoesNotGoDownWhileHelpIsOpen() {
+        Game game = playing(1);
+        game.toggleHelp();
+        for (int i = 0; i < Oxygen.TICKS_PER_UNIT; i++) {
+            game.tick();
+        }
+        assertEquals(Oxygen.MAX, game.getNeon().getOxygen().getLevel());
+    }
+
+    @Test
+    void elioSaysWhenAnAstronautFaints() {
+        Game game = playing(1);
+        game.getNeon().getOxygen().consume(Oxygen.MAX - 1);
+        for (int i = 0; i < Oxygen.TICKS_PER_UNIT; i++) {
+            game.tick();
+        }
+        assertTrue(game.getNeon().isFainted());
+        assertTrue(game.getMessage().contains("svenuto"));
+    }
+
+    @Test
+    void aFaintedAstronautCannotAct() {
+        Game game = playing(1);
+        goToTheBarium(game.getNeon());
+        game.getNeon().getOxygen().consume(Oxygen.MAX);
+        game.actNeon();
+        assertTrue(game.getNeon().getInventory().getItems().isEmpty());
+    }
+
+    // La partita di questo sprint dall'inizio alla fine: tre pezzi e il campione
+    @Test
+    void theBariumCanBeFullyRepaired() {
+        Game game = playing(1);
+        Astronaut neon = game.getNeon();
+        goToTheBarium(neon);
+        game.actNeon();
+        goToTheEnergyCell(game);
+        game.actNeon();
+        nextTo(neon, World.SAMPLE_X, World.SAMPLE_Y);
+        game.actNeon();
+        goRight(game);
+        goToTheBarium(neon);
+        game.actNeon();
+        game.actNeon();
+        goRight(game);
+        neon.moveTo(380, 344);
+        game.actNeon();
+        goRight(game);
+        goRight(game);
+        assertEquals(World.PLATEAU, game.getLocation().getName());
+        nextTo(neon, World.ANTENNA_X, World.ANTENNA_Y);
+        game.actNeon();
+        for (int i = 0; i < 3; i++) {
+            neon.moveTo(0, 344);
+            game.tick();
+        }
+        assertEquals(World.LANDING_SITE, game.getLocation().getName());
+        goToTheBarium(neon);
+        game.actNeon();
+        game.actNeon();
+        assertEquals(Shuttle.PARTS, game.getShuttle().getInstalledParts());
+        assertTrue(game.getShuttle().isSampleOnBoard());
     }
 }

@@ -19,10 +19,20 @@ public interface GameState {
     default void moveXenon(Game game, Direction direction) {
     }
 
+    default void actNeon(Game game) {
+    }
+
+    default void actXenon(Game game) {
+    }
+
     default void tick(Game game) {
     }
 
     default boolean isHome() {
+        return false;
+    }
+
+    default boolean isBriefing() {
         return false;
     }
 
